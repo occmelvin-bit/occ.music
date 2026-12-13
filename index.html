@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark"><head>
+    <meta charset="UTF-8">
+    <!-- 專為 Apple 裝置優化視口與全螢幕 WebApp 設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <!-- 確保向 YouTube 傳送標準來源標頭 -->
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>極簡循環聽 - 全裝置專享背景無限循環</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & 思源黑體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        iosBg: '#000000',
+                        iosCard: '#1C1C1E',
+                        iosCardHover: '#2C2C2E',
+                        iosBlue: '#0A84FF',
+                        iosGreen: '#30D158',
+                        iosOrange: '#FF9F0A',
+                        iosRed: '#FF453A',
+                        iosGray: '#8E8E93',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* iOS 質感微調與安全區域適配 */
+        body {
+            background-color: #000000;
+            color: #FFFFFF;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input {
+            user-select: auto;
+        }
+        /* 自訂極簡捲軸 */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C2C2E;
+        /* 隱藏橫向膠囊列捲軸但保留流暢觸控與滾輪滑動 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        /* 音訊進度條樣式 (iOS 風格) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            height: 5px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+        /* 呼吸燈動畫 */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.92); }
+        }
+        .loop-active-dot {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:-apple-system, BlinkMacSystemFont, Inter, "Noto Sans TC", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-8{bottom:2rem}.left-1\/2{left:50%}.left-3\.5{left:0.875rem}.right-14{right:3.5rem}.right-2{right:0.5rem}.right-3{right:0.75rem}.top-1\/2{top:50%}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.ml-0\.5{margin-left:0.125rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mt-auto{margin-top:auto}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-video{aspect-ratio:16 / 9}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.max-h-28{max-height:7rem}.max-h-48{max-height:12rem}.max-h-\[85vh\]{max-height:85vh}.min-h-screen{min-height:100vh}.w-11{width:2.75rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.touch-pan-x{--tw-pan-x:pan-x;touch-action:var(--tw-pan-x) var(--tw-pan-y) var(--tw-pinch-zoom)}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-start{justify-content:flex-start}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-iosGreen\/30{border-color:rgb(48 209 88 / 0.3)}.border-iosOrange\/30{border-color:rgb(255 159 10 / 0.3)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/5{border-color:rgb(255 255 255 / 0.05)}.border-iosBlue\/30{border-color:rgb(10 132 255 / 0.3)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-iosBlue{--tw-bg-opacity:1;background-color:rgb(10 132 255 / var(--tw-bg-opacity, 1))}.bg-iosCard{--tw-bg-opacity:1;background-color:rgb(28 28 30 / var(--tw-bg-opacity, 1))}.bg-iosCardHover{--tw-bg-opacity:1;background-color:rgb(44 44 46 / var(--tw-bg-opacity, 1))}.bg-iosCardHover\/95{background-color:rgb(44 44 46 / 0.95)}.bg-iosGreen{--tw-bg-opacity:1;background-color:rgb(48 209 88 / var(--tw-bg-opacity, 1))}.bg-iosGreen\/15{background-color:rgb(48 209 88 / 0.15)}.bg-iosOrange{--tw-bg-opacity:1;background-color:rgb(255 159 10 / var(--tw-bg-opacity, 1))}.bg-iosOrange\/15{background-color:rgb(255 159 10 / 0.15)}.bg-iosRed{--tw-bg-opacity:1;background-color:rgb(255 69 58 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-iosBlue\/15{background-color:rgb(10 132 255 / 0.15)}.bg-iosCard\/50{background-color:rgb(28 28 30 / 0.5)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-iosBlue{--tw-gradient-from:#0A84FF var(--tw-gradient-from-position);--tw-gradient-to:rgb(10 132 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-iosBlue\/30{--tw-gradient-from:rgb(10 132 255 / 0.3) var(--tw-gradient-from-position);--tw-gradient-to:rgb(10 132 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-purple-600{--tw-gradient-from:#9333ea var(--tw-gradient-from-position);--tw-gradient-to:rgb(147 51 234 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-pink-500{--tw-gradient-to:rgb(236 72 153 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #ec4899 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.to-orange-400{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.to-purple-600\/30{--tw-gradient-to:rgb(147 51 234 / 0.3) var(--tw-gradient-to-position)}.fill-current{fill:currentColor}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.pb-1{padding-bottom:0.25rem}.pb-6{padding-bottom:1.5rem}.pl-10{padding-left:2.5rem}.pl-4{padding-left:1rem}.pr-0\.5{padding-right:0.125rem}.pr-20{padding-right:5rem}.pr-9{padding-right:2.25rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235 / var(--tw-text-opacity, 1))}.text-iosBlue{--tw-text-opacity:1;color:rgb(10 132 255 / var(--tw-text-opacity, 1))}.text-iosGray{--tw-text-opacity:1;color:rgb(142 142 147 / var(--tw-text-opacity, 1))}.text-iosGray\/70{color:rgb(142 142 147 / 0.7)}.text-iosGray\/80{color:rgb(142 142 147 / 0.8)}.text-iosGreen{--tw-text-opacity:1;color:rgb(48 209 88 / var(--tw-text-opacity, 1))}.text-iosOrange{--tw-text-opacity:1;color:rgb(255 159 10 / var(--tw-text-opacity, 1))}.text-iosRed{--tw-text-opacity:1;color:rgb(255 69 58 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/30{color:rgb(255 255 255 / 0.3)}.text-white\/80{color:rgb(255 255 255 / 0.8)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-iosGray::placeholder{--tw-placeholder-opacity:1;color:rgb(142 142 147 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.opacity-45{opacity:0.45}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-500\/20{--tw-shadow-color:rgb(59 130 246 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-500\/25{--tw-shadow-color:rgb(59 130 246 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.after\:absolute::after{content:var(--tw-content);position:absolute}.after\:left-\[2px\]::after{content:var(--tw-content);left:2px}.after\:top-\[2px\]::after{content:var(--tw-content);top:2px}.after\:h-5::after{content:var(--tw-content);height:1.25rem}.after\:w-5::after{content:var(--tw-content);width:1.25rem}.after\:rounded-full::after{content:var(--tw-content);border-radius:9999px}.after\:bg-white::after{content:var(--tw-content);--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.after\:transition-all::after{content:var(--tw-content);transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.after\:content-\[\'\'\]::after{--tw-content:'';content:var(--tw-content)}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-iosGreen\/25:hover{background-color:rgb(48 209 88 / 0.25)}.hover\:bg-iosRed\/20:hover{background-color:rgb(255 69 58 / 0.2)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-white\/5:hover{background-color:rgb(255 255 255 / 0.05)}.hover\:bg-iosBlue\/25:hover{background-color:rgb(10 132 255 / 0.25)}.hover\:text-iosRed:hover{--tw-text-opacity:1;color:rgb(255 69 58 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-iosBlue:focus{--tw-border-opacity:1;border-color:rgb(10 132 255 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked\:bg-iosGreen{--tw-bg-opacity:1;background-color:rgb(48 209 88 / var(--tw-bg-opacity, 1))}.peer:checked ~ .peer-checked\:after\:translate-x-full::after{content:var(--tw-content);--tw-translate-x:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked\:after\:border-white::after{content:var(--tw-content);--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.peer:focus ~ .peer-focus\:outline-none{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:gap-5{gap:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 768px){.md\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="min-h-screen w-full flex flex-col justify-between items-center px-4 sm:px-6 md:px-8 py-5 antialiased">
+
+    <!-- 主容器 (開啟即以全螢幕寬度自適應填滿版面，內部所有區塊保持完全一致的長度) -->
+    <main class="w-full flex-1 flex flex-col gap-4 sm:gap-5">
+        
+        <!-- 頂部標題與一鍵下載網頁按鈕 -->
+        <header class="w-full flex items-center justify-between pt-1">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-iosBlue to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-tight">OCC Music</h1>
+                    <p class="text-[11px] text-iosGray">全裝置背景無限播放</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- 定時暫停狀態提示徽章 (當有啟用的定時時間點時顯示) -->
+                <div id="activeTimerBadge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-iosOrange/15 border border-iosOrange/30 text-iosOrange text-[11px] font-medium">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="nextTimerText">23:30</span>
+                </div>
+                <!-- 全螢幕切換按鈕 -->
+                <button id="fullscreenBtn" class="p-2 rounded-full bg-iosCardHover hover:bg-white/15 active:scale-95 transition text-iosGray hover:text-white border border-white/10" title="切換全螢幕">
+                    <svg id="enterFsIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                    </svg>
+                    <svg id="exitFsIcon" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"></path>
+                    </svg>
+                </button>
+                <!-- 設定按鈕 -->
+                <button id="settingsBtn" class="px-3 py-1.5 rounded-full bg-iosCardHover hover:bg-white/15 active:scale-95 transition text-xs font-medium text-white flex items-center gap-1.5 border border-white/10" title="設定">
+                    <svg class="w-3.5 h-3.5 text-iosGray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    設定
+                </button>
+            </div>
+        </header>
+
+        <!-- 模式切換分頁 (iOS Segmented Control 風格) -->
+        <nav class="w-full grid grid-cols-2 p-1 bg-iosCard rounded-2xl border border-white/5">
+            <button id="tabMp3Btn" class="w-full py-2 rounded-xl text-xs font-semibold transition-all bg-iosCardHover text-white shadow">
+                本地 MP3 曲庫 (無上限)
+            </button>
+            <button id="tabYtBtn" class="w-full py-2 rounded-xl text-xs font-semibold transition-all text-iosGray hover:text-white">
+                YouTube 連結播放
+            </button>
+        </nav>
+
+        <!-- ==================== 正在播放區塊 (MP3 原生背景循環播放器) ==================== -->
+        <section id="mp3PlayerCard" class="hidden w-full bg-iosCard rounded-3xl p-5 border border-white/10 shadow-2xl flex flex-col gap-4">
+            <div class="w-full flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="mp3LoopDot" class="w-2.5 h-2.5 rounded-full bg-iosGreen loop-active-dot"></span>
+                    <span id="mp3LoopLabel" class="text-xs font-semibold text-iosGreen">單曲無限循環中</span>
+                </div>
+                <button id="toggleMp3LoopBtn" class="text-[11px] px-3 py-1 rounded-full bg-iosGreen/15 text-iosGreen font-medium active:scale-95 transition border border-iosGreen/30">
+                    模式：單曲無限循環
+                </button>
+            </div>
+
+            <!-- 歌曲資訊 -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-iosBlue/30 to-purple-600/30 border border-white/10 flex items-center justify-center shrink-0">
+                    <svg class="w-7 h-7 text-iosBlue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h2 id="currentMp3Title" class="text-base font-bold text-white truncate">尚未選擇歌曲</h2>
+                    <p id="currentMp3Meta" class="text-xs text-iosGray mt-0.5">本地離線音訊 • 支援關閉螢幕播放</p>
+                </div>
+            </div>
+
+            <!-- 進度條 -->
+            <div class="flex flex-col gap-1.5">
+                <input type="range" id="mp3SeekBar" value="0" min="0" max="100" step="0.1" class="w-full">
+                <div class="flex justify-between text-[11px] text-iosGray font-mono">
+                    <span id="mp3CurrentTime">00:00</span>
+                    <span id="mp3Duration">00:00</span>
+                </div>
+            </div>
+
+            <!-- 控制按鈕列 -->
+            <div class="flex items-center justify-around pt-1">
+                <!-- 上一首 -->
+                <button id="prevMp3Btn" class="p-3 rounded-full text-white/80 hover:text-white hover:bg-white/5 active:scale-90 transition" title="上一首">
+                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                        <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path>
+                    </svg>
+                </button>
+
+                <!-- 播放 / 暫停 -->
+                <button id="playPauseMp3Btn" class="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center shadow-xl active:scale-95 transition" title="播放 / 暫停">
+                    <svg id="mp3PlayIcon" class="w-7 h-7 fill-current ml-0.5" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"></path>
+                    </svg>
+                    <svg id="mp3PauseIcon" class="hidden w-7 h-7 fill-current" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>
+                    </svg>
+                </button>
+
+                <!-- 下一首 -->
+                <button id="nextMp3Btn" class="p-3 rounded-full text-white/80 hover:text-white hover:bg-white/5 active:scale-90 transition" title="下一首">
+                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                        <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 隱藏原生音訊元件 -->
+            <audio id="nativeAudio" preload="metadata" playsinline=""></audio>
+        </section>
+
+        <!-- ==================== 分頁一：本地 MP3 曲庫 (無上限 / 歌單 / 改名 / 搜尋) ==================== -->
+        <div id="mp3View" class="w-full flex flex-col gap-3.5">
+            <!-- 歌單管理列 (iOS 橫向滑動歌單膠囊列 + 當前歌單資訊) -->
+            <div class="w-full bg-iosCard rounded-3xl p-4 border border-white/5 flex flex-col gap-3">
+                <!-- 橫向歌單膠囊列 (支援觸控左右滑動、滑鼠滾輪橫向滑動與自動定位) -->
+                <div class="w-full flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 touch-pan-x" id="playlistPillsContainer"><button type="button" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-iosBlue/15 hover:bg-iosBlue/25 text-iosBlue border border-iosBlue/30 transition-all shrink-0 flex items-center gap-1 active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>新歌單</span>
+            </button></div>
+
+                <!-- 當前歌單詳細資訊與快速操作列 -->
+                <div id="playlistActionsRow" class="hidden w-full flex items-center justify-between pt-2.5 border-t border-white/5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="activePlaylistTitle" class="text-sm font-bold text-white truncate">我的歌單</span>
+                        <span id="playlistCountInfo" class="text-[11px] text-iosGray shrink-0">• 0 首</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="playAllPlaylistBtn" class="px-2.5 py-1 rounded-full bg-iosGreen/15 hover:bg-iosGreen/25 text-iosGreen text-[11px] font-semibold active:scale-95 transition flex items-center gap-1">
+                            <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                            連播全部
+                        </button>
+                        <button id="renamePlaylistBtn" class="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-iosGray hover:text-white active:scale-95 transition" title="重新命名歌單">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                        </button>
+                        <button id="deletePlaylistBtn" class="p-1.5 rounded-full bg-white/5 hover:bg-iosRed/20 text-iosGray hover:text-iosRed active:scale-95 transition" title="刪除歌單">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新增 MP3 上傳卡片 -->
+            <div class="w-full bg-iosCard rounded-3xl p-4 border border-white/5 flex flex-col gap-3">
+                <input type="file" id="mp3FileInput" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple="" class="hidden">
+                <button id="addMp3TriggerBtn" class="w-full py-3.5 px-4 rounded-2xl bg-iosBlue hover:bg-blue-500 active:scale-[0.98] transition font-semibold text-sm text-white flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>新增本地 MP3 音樂 (支援多選、無上限)</span>
+                </button>
+                <div class="flex items-center justify-between text-[11px] text-iosGray px-1">
+                    <span>🔒 歌單與檔案僅保存在本機瀏覽器</span>
+                    <span id="totalTracksBadge" class="font-medium text-white/80">本歌單 0 首</span>
+                </div>
+            </div>
+
+            <!-- 即時搜尋框 -->
+            <div class="relative w-full">
+                <svg class="w-4 h-4 text-iosGray absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" id="mp3SearchInput" placeholder="搜尋本地歌曲名稱..." class="w-full bg-iosCard text-white placeholder-iosGray text-sm rounded-2xl pl-10 pr-9 py-3 border border-white/5 focus:outline-none focus:border-iosBlue transition">
+                <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-iosGray hover:text-white p-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 本地 MP3 歌曲列表 (統一單欄 100% 滿版寬度，確保每張卡片長度完全一致) -->
+            <div id="mp3ListContainer" class="w-full flex flex-col gap-2.5 pb-6">
+                    <div class="w-full bg-iosCard/50 rounded-3xl p-8 text-center border border-dashed border-white/10">
+                        <p class="text-sm font-medium text-white/80 mb-1">尚未建立任何歌單</p>
+                        <p class="text-xs text-iosGray">點擊上方「+ 新歌單」或「新增本地 MP3 音樂」建立您的第一個專屬歌單</p>
+                    </div>
+                </div>
+        </div>
+
+        <!-- ==================== 分頁二：YouTube 連結播放 ==================== -->
+        <div id="ytView" class="hidden w-full flex-col gap-4">
+            <!-- 輸入網址卡片 -->
+            <section class="w-full bg-iosCard rounded-3xl p-4 shadow-xl border border-white/5">
+                <div class="relative w-full flex items-center">
+                    <input type="url" id="ytInput" placeholder="貼上 YouTube 影片或音樂連結..." class="w-full bg-black/60 text-white placeholder-iosGray text-sm rounded-2xl pl-4 pr-20 py-3.5 border border-white/10 focus:outline-none focus:border-iosBlue transition" autocomplete="off">
+                    <button id="clearYtInputBtn" class="hidden absolute right-14 text-iosGray hover:text-white p-1.5" title="清除">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                    <button id="pasteYtBtn" class="absolute right-2 bg-iosCardHover hover:bg-white/20 text-xs font-medium text-iosBlue px-3 py-1.5 rounded-xl transition active:scale-95">
+                        貼上
+                    </button>
+                </div>
+
+                <button id="playYtBtn" class="mt-3 w-full bg-iosBlue hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-sm py-3.5 rounded-2xl shadow-lg shadow-blue-500/25 transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"></path>
+                    </svg>
+                    <span>開始無限循環播放</span>
+                </button>
+            </section>
+
+            <!-- YouTube 播放器視窗 -->
+            <section id="ytPlayerSection" class="hidden w-full flex-col gap-3">
+                <div class="w-full bg-iosCard rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+                    <div id="ytFrameWrapper" class="relative w-full aspect-video bg-black">
+                        <!-- 標準無 API 限制 iframe 動態插入處 -->
+                    </div>
+                    
+                    <div class="p-4 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-iosGreen loop-active-dot"></span>
+                                <span class="text-xs font-medium text-iosGreen">單曲無限循環已啟動</span>
+                            </div>
+                            <p id="ytVideoIdLabel" class="text-sm font-semibold text-white truncate">載入中...</p>
+                        </div>
+
+                        <!-- 多線路切換按鈕 (解決錯誤 153 / 版權禁止外部嵌入) -->
+                        <button id="switchYtSourceBtn" class="px-3 py-2 rounded-2xl bg-iosCardHover hover:bg-white/20 active:scale-95 transition text-xs font-medium text-iosOrange border border-iosOrange/30 shrink-0">
+                            切換線路
+                        </button>
+                    </div>
+                </div>
+                <p class="w-full text-[11px] text-iosGray text-center px-2">
+                    若遇到唱片公司限制外部嵌入 (錯誤 150/153)，請點擊上方「切換線路」或改用「本地 MP3 曲庫」享受 100% 無限制鎖屏播放。
+                </p>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- 頁面最左下角署名 -->
+    <footer class="w-full pt-4 mt-auto flex justify-start">
+        <span class="text-xs text-iosGray/80 tracking-wide">製作由@occ.melvin</span>
+    </footer>
+
+    <!-- ==================== 改名自訂彈窗 (取代 prompt) ==================== -->
+    <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-iosCard w-full max-w-sm rounded-3xl p-6 border border-white/15 shadow-2xl flex flex-col gap-4">
+            <h3 class="text-base font-bold text-white">修改歌曲名稱</h3>
+            <input type="text" id="renameInput" placeholder="輸入新的歌曲名稱..." class="w-full bg-black/60 text-white text-sm rounded-2xl px-4 py-3 border border-white/15 focus:outline-none focus:border-iosBlue">
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button id="cancelRenameBtn" class="py-2.5 rounded-2xl bg-iosCardHover text-iosGray font-medium text-sm active:scale-95 transition">
+                    取消
+                </button>
+                <button id="confirmRenameBtn" class="py-2.5 rounded-2xl bg-iosBlue text-white font-semibold text-sm active:scale-95 transition">
+                    儲存名稱
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 刪除確認自訂彈窗 (取代 confirm) ==================== -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-iosCard w-full max-w-sm rounded-3xl p-6 border border-white/15 shadow-2xl flex flex-col gap-4">
+            <h3 id="deleteModalTitle" class="text-base font-bold text-white">刪除確認</h3>
+            <p id="deleteTargetName" class="text-xs text-iosGray leading-relaxed">確定要執行此刪除動作嗎？此動作無法復原。</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button id="cancelDeleteBtn" class="py-2.5 rounded-2xl bg-iosCardHover text-white font-medium text-sm active:scale-95 transition">
+                    保留
+                </button>
+                <button id="confirmDeleteBtn" class="py-2.5 rounded-2xl bg-iosRed text-white font-semibold text-sm active:scale-95 transition">
+                    確定刪除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 建立 / 重命名歌單自訂彈窗 ==================== -->
+    <div id="playlistModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-iosCard w-full max-w-sm rounded-3xl p-6 border border-white/15 shadow-2xl flex flex-col gap-4">
+            <div>
+                <h3 id="playlistModalTitle" class="text-base font-bold text-white">建立新歌單</h3>
+                <p id="playlistModalDesc" class="text-xs text-iosGray mt-1">請為您的歌單命名（無數量上限）</p>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <input type="text" id="playlistNameInput" placeholder="例如：睡前純音樂、運動節奏..." class="w-full bg-black/60 text-white text-sm rounded-2xl px-4 py-3 border border-white/15 focus:outline-none focus:border-iosBlue transition">
+                <!-- 彈窗內嵌重複名稱警告提示 -->
+                <p id="playlistErrorMsg" class="hidden text-xs font-medium text-iosRed px-1 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span id="playlistErrorText">此歌單名稱已存在，請使用其他名稱！</span>
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button id="cancelPlaylistModalBtn" class="py-2.5 rounded-2xl bg-iosCardHover text-iosGray font-medium text-sm active:scale-95 transition">
+                    取消
+                </button>
+                <button id="confirmPlaylistModalBtn" class="py-2.5 rounded-2xl bg-iosBlue text-white font-semibold text-sm active:scale-95 transition">
+                    確定建立
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 設定選單彈窗 ==================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4 hidden">
+        <div class="bg-iosCard w-full max-w-sm rounded-3xl p-6 border border-white/15 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="text-base font-bold text-white">設定</h3>
+                <button id="closeSettingsBtn" class="p-1 rounded-full text-iosGray hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <button id="openSleepTimerBtn" class="w-full py-3.5 px-4 rounded-2xl bg-iosCardHover hover:bg-white/15 active:scale-[0.98] transition flex items-center justify-between text-sm font-medium text-white border border-white/5">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-iosOrange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    設定時間暫停音樂
+                </span>
+                <div class="flex items-center gap-1.5">
+                    <span id="settingsTimerStatusText" class="text-[11px] text-iosGray">未開啟</span>
+                    <svg class="w-4 h-4 text-iosGray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </button>
+
+            <button id="openFeedbackBtn" class="w-full py-3.5 px-4 rounded-2xl bg-iosCardHover hover:bg-white/15 active:scale-[0.98] transition flex items-center justify-between text-sm font-medium text-white border border-white/5">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-iosBlue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                    </svg>
+                    意見回饋
+                </span>
+                <svg class="w-4 h-4 text-iosGray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+
+            <button id="openOriginBtn" class="w-full py-3.5 px-4 rounded-2xl bg-iosCardHover hover:bg-white/15 active:scale-[0.98] transition flex items-center justify-between text-sm font-medium text-white border border-white/5">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-iosGreen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    建立初衷
+                </span>
+                <svg class="w-4 h-4 text-iosGray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 意見回饋彈窗 ==================== -->
+    <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-iosCard w-full max-w-sm rounded-3xl p-6 border border-white/15 shadow-2xl flex flex-col gap-4">
+            <h3 class="text-base font-bold text-white">意見回饋</h3>
+            <div class="text-sm text-gray-200 leading-relaxed bg-black/40 p-4 rounded-2xl border border-white/5 flex flex-col gap-3">
+                <p>如有意見或改良之處請聯絡Instagram:occ.melvin</p>
+                <a href="https://www.instagram.com/occ.melvin?fqnt=M2Uwc3J0ejJhMXFv" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 text-white font-semibold text-xs text-center shadow-md active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path>
+                    </svg>
+                    前往 Instagram (@occ.melvin)
+                </a>
+            </div>
+            <button id="closeFeedbackBtn" class="w-full py-2.5 rounded-2xl bg-iosBlue text-white font-semibold text-sm active:scale-95 transition">
+                關閉
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 建立初衷彈窗 ==================== -->
+    <div id="originModal" class="fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4 hidden">
+        <div class="bg-iosCard w-full max-w-sm rounded-3xl p-6 border border-white/15 shadow-2xl flex flex-col gap-4">
+            <h3 class="text-base font-bold text-white">建立初衷</h3>
+            <p class="text-sm text-gray-200 leading-relaxed bg-black/40 p-4 rounded-2xl border border-white/5">
+                此網站由@occ.melvin製作，建立初衷是讓每個人都聽到音樂，不受廣告打擾。而且該網站完全免費，雖注意的是，在該網站中儲存的所以MP3都只會在你的網站資料中，如刪除網站記錄或用其他裝置使用該網站，都不會有你曾經儲存過的MP3。感謝你使用OCC Music
+            </p>
+            <button id="closeOriginBtn" class="w-full py-2.5 rounded-2xl bg-iosBlue text-white font-semibold text-sm active:scale-95 transition">
+                我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 設定時間暫停音樂彈窗 ==================== -->
+    <div id="sleepTimerModal" class="fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4 hidden">
+        <div class="bg-iosCard w-full max-w-sm rounded-3xl p-6 border border-white/15 shadow-2xl flex flex-col gap-4 max-h-[85vh]">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-white">設定時間暫停音樂</h3>
+                    <p class="text-[11px] text-iosGray mt-0.5">到達設定時間若音樂仍在播放將自動暫停</p>
+                </div>
+                <button id="closeSleepTimerBtn" class="p-1 rounded-full text-iosGray hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 總開關列 -->
+            <div class="flex items-center justify-between bg-black/40 p-3.5 rounded-2xl border border-white/5">
+                <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-white">啟用定時暫停功能</span>
+                    <span class="text-[11px] text-iosGray">可同時設定多個自動暫停時間點</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="sleepTimerMasterToggle" class="sr-only peer">
+                    <div class="w-11 h-6 bg-white/15 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-iosGreen"></div>
+                </label>
+            </div>
+
+            <!-- 新增時間點控制區 -->
+            <div id="sleepTimerControlsArea" class="flex flex-col gap-3 transition-opacity duration-200 opacity-45 pointer-events-none">
+                <!-- 本月剩餘日期 (今天至月尾) 多選區 -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between px-0.5">
+                        <span id="sleepDatesRangeLabel" class="text-[11px] text-iosGray">指定日期（13–31 日，可多選）</span>
+                    </div>
+                    <div id="sleepDatesSelector" class="grid grid-cols-7 gap-1 max-h-28 overflow-y-auto p-1 bg-black/30 rounded-2xl border border-white/5"><button type="button" data-date="13" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-iosOrange text-black transition active:scale-95">13</button><button type="button" data-date="14" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">14</button><button type="button" data-date="15" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">15</button><button type="button" data-date="16" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">16</button><button type="button" data-date="17" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">17</button><button type="button" data-date="18" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">18</button><button type="button" data-date="19" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">19</button><button type="button" data-date="20" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">20</button><button type="button" data-date="21" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">21</button><button type="button" data-date="22" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">22</button><button type="button" data-date="23" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">23</button><button type="button" data-date="24" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">24</button><button type="button" data-date="25" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">25</button><button type="button" data-date="26" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">26</button><button type="button" data-date="27" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">27</button><button type="button" data-date="28" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">28</button><button type="button" data-date="29" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">29</button><button type="button" data-date="30" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">30</button><button type="button" data-date="31" class="date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95">31</button></div>
+                </div>
+
+                <!-- 1-24 小時制選擇器 -->
+                <div class="flex items-center gap-2">
+                    <div class="flex-1 flex items-center gap-1.5 bg-black/60 rounded-2xl px-3 py-2 border border-white/15">
+                        <select id="sleepHourSelect" class="bg-transparent text-white text-sm font-mono font-bold focus:outline-none cursor-pointer flex-1 text-center"><option value="1" class="bg-iosCard text-white">1</option><option value="2" class="bg-iosCard text-white">2</option><option value="3" class="bg-iosCard text-white">3</option><option value="4" class="bg-iosCard text-white">4</option><option value="5" class="bg-iosCard text-white">5</option><option value="6" class="bg-iosCard text-white">6</option><option value="7" class="bg-iosCard text-white">7</option><option value="8" class="bg-iosCard text-white">8</option><option value="9" class="bg-iosCard text-white">9</option><option value="10" class="bg-iosCard text-white">10</option><option value="11" class="bg-iosCard text-white">11</option><option value="12" class="bg-iosCard text-white">12</option><option value="13" class="bg-iosCard text-white">13</option><option value="14" class="bg-iosCard text-white">14</option><option value="15" class="bg-iosCard text-white">15</option><option value="16" class="bg-iosCard text-white">16</option><option value="17" class="bg-iosCard text-white">17</option><option value="18" class="bg-iosCard text-white">18</option><option value="19" class="bg-iosCard text-white">19</option><option value="20" class="bg-iosCard text-white">20</option><option value="21" class="bg-iosCard text-white">21</option><option value="22" class="bg-iosCard text-white">22</option><option value="23" class="bg-iosCard text-white">23</option><option value="24" class="bg-iosCard text-white">24</option></select>
+                        <span class="text-xs text-iosGray">時</span>
+                        <span class="text-white/30 font-bold">:</span>
+                        <select id="sleepMinuteSelect" class="bg-transparent text-white text-sm font-mono font-bold focus:outline-none cursor-pointer flex-1 text-center"><option value="00" class="bg-iosCard text-white">00</option><option value="01" class="bg-iosCard text-white">01</option><option value="02" class="bg-iosCard text-white">02</option><option value="03" class="bg-iosCard text-white">03</option><option value="04" class="bg-iosCard text-white">04</option><option value="05" class="bg-iosCard text-white">05</option><option value="06" class="bg-iosCard text-white">06</option><option value="07" class="bg-iosCard text-white">07</option><option value="08" class="bg-iosCard text-white">08</option><option value="09" class="bg-iosCard text-white">09</option><option value="10" class="bg-iosCard text-white">10</option><option value="11" class="bg-iosCard text-white">11</option><option value="12" class="bg-iosCard text-white">12</option><option value="13" class="bg-iosCard text-white">13</option><option value="14" class="bg-iosCard text-white">14</option><option value="15" class="bg-iosCard text-white">15</option><option value="16" class="bg-iosCard text-white">16</option><option value="17" class="bg-iosCard text-white">17</option><option value="18" class="bg-iosCard text-white">18</option><option value="19" class="bg-iosCard text-white">19</option><option value="20" class="bg-iosCard text-white">20</option><option value="21" class="bg-iosCard text-white">21</option><option value="22" class="bg-iosCard text-white">22</option><option value="23" class="bg-iosCard text-white">23</option><option value="24" class="bg-iosCard text-white">24</option><option value="25" class="bg-iosCard text-white">25</option><option value="26" class="bg-iosCard text-white">26</option><option value="27" class="bg-iosCard text-white">27</option><option value="28" class="bg-iosCard text-white">28</option><option value="29" class="bg-iosCard text-white">29</option><option value="30" class="bg-iosCard text-white">30</option><option value="31" class="bg-iosCard text-white">31</option><option value="32" class="bg-iosCard text-white">32</option><option value="33" class="bg-iosCard text-white">33</option><option value="34" class="bg-iosCard text-white">34</option><option value="35" class="bg-iosCard text-white">35</option><option value="36" class="bg-iosCard text-white">36</option><option value="37" class="bg-iosCard text-white">37</option><option value="38" class="bg-iosCard text-white">38</option><option value="39" class="bg-iosCard text-white">39</option><option value="40" class="bg-iosCard text-white">40</option><option value="41" class="bg-iosCard text-white">41</option><option value="42" class="bg-iosCard text-white">42</option><option value="43" class="bg-iosCard text-white">43</option><option value="44" class="bg-iosCard text-white">44</option><option value="45" class="bg-iosCard text-white">45</option><option value="46" class="bg-iosCard text-white">46</option><option value="47" class="bg-iosCard text-white">47</option><option value="48" class="bg-iosCard text-white">48</option><option value="49" class="bg-iosCard text-white">49</option><option value="50" class="bg-iosCard text-white">50</option><option value="51" class="bg-iosCard text-white">51</option><option value="52" class="bg-iosCard text-white">52</option><option value="53" class="bg-iosCard text-white">53</option><option value="54" class="bg-iosCard text-white">54</option><option value="55" class="bg-iosCard text-white">55</option><option value="56" class="bg-iosCard text-white">56</option><option value="57" class="bg-iosCard text-white">57</option><option value="58" class="bg-iosCard text-white">58</option><option value="59" class="bg-iosCard text-white">59</option></select>
+                        <span class="text-xs text-iosGray">分</span>
+                    </div>
+                    <button id="addSleepTimeBtn" class="px-4 py-2.5 rounded-2xl bg-iosOrange hover:bg-amber-500 text-black font-semibold text-xs active:scale-95 transition shrink-0">
+                        + 新增
+                    </button>
+                </div>
+
+                <!-- 已設定的時間點列表 -->
+                <div id="sleepTimeListContainer" class="flex flex-col gap-2 max-h-48 overflow-y-auto pr-0.5">
+                    <div class="text-center py-5 px-3 rounded-2xl bg-black/30 border border-dashed border-white/10">
+                        <p class="text-xs text-iosGray">尚未新增任何暫停時間點</p>
+                        <p class="text-[11px] text-iosGray/70 mt-0.5">選擇日期 (1–31日) 與 1–24 小時制時間後點擊「+ 新增」</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="doneSleepTimerBtn" class="w-full py-2.5 rounded-2xl bg-iosBlue text-white font-semibold text-sm active:scale-95 transition mt-1">
+                完成設定
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 底部輕量提示氣泡 (Toast) ==================== -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-iosCardHover/95 backdrop-blur-md text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl border border-white/15 opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap">
+        提示訊息
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. IndexedDB 本地無上限 MP3 與歌單資料庫管理模組
+         * =========================================================================
+         */
+        const DB_NAME = 'MinimalLoopMusicDB';
+        const DB_VERSION = 2;
+        const STORE_NAME = 'mp3Tracks';
+        const PLAYLIST_STORE = 'playlists';
+        let db = null;
+
+        function initDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                    if (!database.objectStoreNames.contains(PLAYLIST_STORE)) {
+                        database.createObjectStore(PLAYLIST_STORE, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+                request.onerror = (e) => {
+                    console.error('IndexedDB 開啟失敗:', e);
+                    reject(e);
+                };
+            });
+        }
+
+        function getAllPlaylistsFromDB() {
+            return new Promise((resolve, reject) => {
+                if (!db) return resolve([]);
+                const tx = db.transaction(PLAYLIST_STORE, 'readonly');
+                const store = tx.objectStore(PLAYLIST_STORE);
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    const list = req.result || [];
+                    list.sort((a, b) => a.createdAt - b.createdAt);
+                    resolve(list);
+                };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function savePlaylistToDB(playlist) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(PLAYLIST_STORE, 'readwrite');
+                const store = tx.objectStore(PLAYLIST_STORE);
+                const req = store.put(playlist);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function deletePlaylistFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(PLAYLIST_STORE, 'readwrite');
+                const store = tx.objectStore(PLAYLIST_STORE);
+                const req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function getAllTracksFromDB() {
+            return new Promise((resolve, reject) => {
+                if (!db) return resolve([]);
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    // 依新增時間由新到舊排序
+                    const list = req.result || [];
+                    list.sort((a, b) => b.createdAt - a.createdAt);
+                    resolve(list);
+                };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function saveTrackToDB(track) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.put(track);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function deleteTrackFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 2. 狀態變數與 UI 參照
+         * =========================================================================
+         */
+        let allPlaylists = [];
+        let activePlaylistId = null;
+        let allTracks = [];
+        let currentPlaylistTracks = [];
+        let filteredTracks = [];
+        let currentTrackId = null;
+        let currentObjectUrl = null;
+        // 循環模式：'single' (單曲無限循環) | 'playlist' (歌單列表無限重複播放下一首)
+        let loopMode = 'single';
+        let renameTargetId = null;
+        let deleteMode = 'track'; // 'track' | 'playlist'
+        let deleteTargetId = null;
+        let playlistModalMode = 'create'; // 'create' | 'rename'
+        let openFilePickerAfterCreate = false;
+
+        // YouTube 狀態
+        let currentYtId = null;
+        let ytSourceIndex = 0;
+
+        // 提示訊息工具
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        function formatTime(sec) {
+            if (!isFinite(sec) || sec < 0) return '00:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return '';
+            const mb = (bytes / (1024 * 1024)).toFixed(1);
+            return `${mb} MB`;
+        }
+
+        /**
+         * =========================================================================
+         * 3. 分頁切換控制 (本地 MP3 曲庫 <-> YouTube 連結播放)
+         * =========================================================================
+         */
+        const tabMp3Btn = document.getElementById('tabMp3Btn');
+        const tabYtBtn = document.getElementById('tabYtBtn');
+        const mp3View = document.getElementById('mp3View');
+        const ytView = document.getElementById('ytView');
+        const mp3PlayerCard = document.getElementById('mp3PlayerCard');
+
+        tabMp3Btn.addEventListener('click', () => {
+            tabMp3Btn.className = 'w-full py-2 rounded-xl text-xs font-semibold transition-all bg-iosCardHover text-white shadow';
+            tabYtBtn.className = 'w-full py-2 rounded-xl text-xs font-semibold transition-all text-iosGray hover:text-white';
+            mp3View.classList.remove('hidden');
+            mp3View.classList.add('flex');
+            ytView.classList.add('hidden');
+            ytView.classList.remove('flex');
+            if (currentTrackId) mp3PlayerCard.classList.remove('hidden');
+        });
+
+        tabYtBtn.addEventListener('click', () => {
+            tabYtBtn.className = 'w-full py-2 rounded-xl text-xs font-semibold transition-all bg-iosCardHover text-white shadow';
+            tabMp3Btn.className = 'w-full py-2 rounded-xl text-xs font-semibold transition-all text-iosGray hover:text-white';
+            ytView.classList.remove('hidden');
+            ytView.classList.add('flex');
+            mp3View.classList.add('hidden');
+            mp3View.classList.remove('flex');
+            mp3PlayerCard.classList.add('hidden');
+        });
+
+        /**
+         * =========================================================================
+         * 4. 歌單與本地 MP3 曲庫：建立歌單、新增、改名、刪除、搜尋與雙重循環播放
+         * =========================================================================
+         */
+        const playlistPillsContainer = document.getElementById('playlistPillsContainer');
+        const playlistActionsRow = document.getElementById('playlistActionsRow');
+        const activePlaylistTitle = document.getElementById('activePlaylistTitle');
+        const playlistCountInfo = document.getElementById('playlistCountInfo');
+        const playAllPlaylistBtn = document.getElementById('playAllPlaylistBtn');
+        const renamePlaylistBtn = document.getElementById('renamePlaylistBtn');
+        const deletePlaylistBtn = document.getElementById('deletePlaylistBtn');
+
+        // 支援桌面版滑鼠滾輪直接橫向滑動歌單列
+        playlistPillsContainer.addEventListener('wheel', (e) => {
+            if (e.deltaY !== 0) {
+                e.preventDefault();
+                playlistPillsContainer.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+
+        const mp3FileInput = document.getElementById('mp3FileInput');
+        const addMp3TriggerBtn = document.getElementById('addMp3TriggerBtn');
+        const mp3SearchInput = document.getElementById('mp3SearchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const mp3ListContainer = document.getElementById('mp3ListContainer');
+        const totalTracksBadge = document.getElementById('totalTracksBadge');
+        const nativeAudio = document.getElementById('nativeAudio');
+
+        // 點擊「新增本地 MP3」：若尚未有任何歌曲且尚未建立歌單，強制先引導開一個新歌單
+        addMp3TriggerBtn.addEventListener('click', () => {
+            if (allPlaylists.length === 0 || !activePlaylistId) {
+                openPlaylistModal('create', true);
+                return;
+            }
+            mp3FileInput.click();
+        });
+
+        renamePlaylistBtn.addEventListener('click', () => {
+            if (!activePlaylistId) return;
+            openPlaylistModal('rename', false);
+        });
+        deletePlaylistBtn.addEventListener('click', () => {
+            if (!activePlaylistId) return;
+            const pl = allPlaylists.find(p => p.id === activePlaylistId);
+            if (pl) openDeletePlaylistModal(pl);
+        });
+
+        // 一鍵以「歌單無限連播」模式從第一首開始播放目前歌單
+        playAllPlaylistBtn.addEventListener('click', () => {
+            if (currentPlaylistTracks.length === 0) {
+                showToast('此歌單目前沒有歌曲');
+                return;
+            }
+            if (loopMode !== 'playlist') {
+                setLoopMode('playlist');
+            }
+            playLocalTrack(currentPlaylistTracks[0].id);
+            showToast('開始無限連播整個歌單');
+        });
+
+        // 處理多選 MP3 匯入至當前歌單
+        mp3FileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+
+            // 確保一定有歸屬的歌單
+            if (!activePlaylistId) {
+                const defaultPl = {
+                    id: 'pl_' + Date.now(),
+                    name: '我的歌單 1',
+                    createdAt: Date.now()
+                };
+                await savePlaylistToDB(defaultPl);
+                activePlaylistId = defaultPl.id;
+            }
+
+            showToast(`正在匯入 ${files.length} 首音樂...`);
+            let addedCount = 0;
+
+            for (const file of files) {
+                const cleanName = file.name.replace(/\.[^/.]+$/, "");
+                const track = {
+                    id: 'mp3_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8),
+                    playlistId: activePlaylistId,
+                    name: cleanName,
+                    size: file.size,
+                    type: file.type || 'audio/mpeg',
+                    blob: file,
+                    createdAt: Date.now() + addedCount
+                };
+                await saveTrackToDB(track);
+                addedCount++;
+            }
+
+            mp3FileInput.value = '';
+            await refreshAllData();
+            showToast(`已成功新增 ${addedCount} 首歌曲`);
+
+            if (!currentTrackId && currentPlaylistTracks.length > 0) {
+                playLocalTrack(currentPlaylistTracks[0].id);
+            }
+        });
+
+        // 搜尋即時過濾
+        mp3SearchInput.addEventListener('input', () => {
+            const kw = mp3SearchInput.value.trim();
+            clearSearchBtn.classList.toggle('hidden', kw.length === 0);
+            renderTrackList();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            mp3SearchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderTrackList();
+        });
+
+        async function refreshAllData() {
+            allPlaylists = await getAllPlaylistsFromDB();
+            allTracks = await getAllTracksFromDB();
+
+            // 兼容舊版沒有 playlistId 的本地歌曲：自動歸入第一個歌單
+            const orphanTracks = allTracks.filter(t => !t.playlistId);
+            if (orphanTracks.length > 0) {
+                let targetPl = allPlaylists[0];
+                if (!targetPl) {
+                    targetPl = { id: 'pl_default', name: '預設歌單', createdAt: Date.now() };
+                    await savePlaylistToDB(targetPl);
+                    allPlaylists.push(targetPl);
+                }
+                for (const t of orphanTracks) {
+                    t.playlistId = targetPl.id;
+                    await saveTrackToDB(t);
+                }
+            }
+
+            if (allPlaylists.length > 0) {
+                if (!activePlaylistId || !allPlaylists.some(p => p.id === activePlaylistId)) {
+                    activePlaylistId = allPlaylists[0].id;
+                }
+            } else {
+                activePlaylistId = null;
+            }
+
+            renderPlaylistSelector();
+            renderTrackList();
+        }
+
+        function renderPlaylistSelector() {
+            playlistPillsContainer.innerHTML = '';
+            let activePillEl = null;
+
+            // 渲染所有歌單為 iOS 膠囊標籤
+            allPlaylists.forEach(pl => {
+                const count = allTracks.filter(t => t.playlistId === pl.id).length;
+                const isActive = pl.id === activePlaylistId;
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = `px-3.5 py-2 rounded-full text-xs font-semibold transition-all shrink-0 flex items-center gap-1.5 active:scale-95 ${
+                    isActive
+                        ? 'bg-white text-black shadow-md'
+                        : 'bg-black/50 text-iosGray hover:text-white border border-white/10'
+                }`;
+                pill.innerHTML = `
+                    <span>${escapeHtml(pl.name)}</span>
+                    <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-black/15 text-black' : 'bg-white/10 text-iosGray'}">${count}</span>
+                `;
+                pill.addEventListener('click', () => {
+                    activePlaylistId = pl.id;
+                    renderPlaylistSelector();
+                    renderTrackList();
+                });
+                if (isActive) {
+                    activePillEl = pill;
+                }
+                playlistPillsContainer.appendChild(pill);
+            });
+
+            // 永遠在右側附上「+ 新歌單」膠囊按鈕
+            const addPill = document.createElement('button');
+            addPill.type = 'button';
+            addPill.className = 'px-3.5 py-2 rounded-full text-xs font-semibold bg-iosBlue/15 hover:bg-iosBlue/25 text-iosBlue border border-iosBlue/30 transition-all shrink-0 flex items-center gap-1 active:scale-95';
+            addPill.innerHTML = `
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>新歌單</span>
+            `;
+            addPill.addEventListener('click', () => openPlaylistModal('create', false));
+            playlistPillsContainer.appendChild(addPill);
+
+            // 自動將目前選中的歌單平滑滑動至可視範圍中央
+            if (activePillEl) {
+                requestAnimationFrame(() => {
+                    activePillEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                });
+            }
+
+            // 更新下方當前歌單詳細資訊列
+            const activePl = allPlaylists.find(p => p.id === activePlaylistId);
+            if (activePl) {
+                const count = allTracks.filter(t => t.playlistId === activePl.id).length;
+                playlistActionsRow.classList.remove('hidden');
+                activePlaylistTitle.textContent = activePl.name;
+                playlistCountInfo.textContent = `• ${count} 首歌曲`;
+            } else {
+                playlistActionsRow.classList.add('hidden');
+            }
+        }
+
+        function renderTrackList() {
+            currentPlaylistTracks = activePlaylistId
+                ? allTracks.filter(t => t.playlistId === activePlaylistId)
+                : [];
+
+            totalTracksBadge.textContent = `本歌單 ${currentPlaylistTracks.length} 首`;
+
+            const keyword = mp3SearchInput.value.trim().toLowerCase();
+            filteredTracks = keyword
+                ? currentPlaylistTracks.filter(t => t.name.toLowerCase().includes(keyword))
+                : currentPlaylistTracks;
+
+            mp3ListContainer.innerHTML = '';
+
+            if (allPlaylists.length === 0) {
+                mp3ListContainer.innerHTML = `
+                    <div class="w-full bg-iosCard/50 rounded-3xl p-8 text-center border border-dashed border-white/10">
+                        <p class="text-sm font-medium text-white/80 mb-1">尚未建立任何歌單</p>
+                        <p class="text-xs text-iosGray">點擊上方「+ 新歌單」或「新增本地 MP3 音樂」建立您的第一個專屬歌單</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (currentPlaylistTracks.length === 0) {
+                mp3ListContainer.innerHTML = `
+                    <div class="w-full bg-iosCard/50 rounded-3xl p-8 text-center border border-dashed border-white/10">
+                        <p class="text-sm font-medium text-white/80 mb-1">此歌單目前沒有歌曲</p>
+                        <p class="text-xs text-iosGray">點擊上方藍色按鈕，匯入任意數量的 MP3 音樂到此歌單</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (filteredTracks.length === 0) {
+                mp3ListContainer.innerHTML = `
+                    <div class="w-full bg-iosCard/50 rounded-3xl p-6 text-center border border-white/5">
+                        <p class="text-xs text-iosGray">此歌單中找不到符合「${escapeHtml(keyword)}」的歌曲</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredTracks.forEach(track => {
+                const isPlaying = track.id === currentTrackId;
+                const card = document.createElement('div');
+                card.className = `w-full group flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition cursor-pointer ${
+                    isPlaying 
+                        ? 'bg-iosBlue/15 border-iosBlue/50' 
+                        : 'bg-iosCard hover:bg-iosCardHover border-white/5'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0 flex-1" data-action="play">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            isPlaying ? 'bg-iosBlue text-white' : 'bg-black/50 text-iosGray'
+                        }">
+                            ${isPlaying 
+                                ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>' 
+                                : '<svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+                            }
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold truncate ${isPlaying ? 'text-iosBlue' : 'text-white'}">${escapeHtml(track.name)}</p>
+                            <p class="text-[11px] text-iosGray mt-0.5">${formatFileSize(track.size)} • 本地離線</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-action="rename" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-medium text-gray-300 active:scale-95 transition">
+                            改名
+                        </button>
+                        <button type="button" data-action="delete" class="p-1.5 rounded-xl bg-white/5 hover:bg-iosRed/20 text-iosGray hover:text-iosRed active:scale-95 transition" title="刪除">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                // 點擊播放
+                card.querySelector('[data-action="play"]').addEventListener('click', () => {
+                    if (currentTrackId === track.id) {
+                        togglePlayPause();
+                    } else {
+                        playLocalTrack(track.id);
+                    }
+                });
+
+                // 點擊改名
+                card.querySelector('[data-action="rename"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openRenameModal(track);
+                });
+
+                // 點擊刪除
+                card.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openDeleteTrackModal(track);
+                });
+
+                mp3ListContainer.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // 播放指定的本地 MP3
+        function playLocalTrack(trackId) {
+            const track = allTracks.find(t => t.id === trackId);
+            if (!track) return;
+
+            // 若播放歌曲屬於某個歌單，同步切換目前顯示的歌單
+            if (track.playlistId && track.playlistId !== activePlaylistId) {
+                activePlaylistId = track.playlistId;
+                renderPlaylistSelector();
+            }
+
+            // 暫停 YouTube iframe (如果正在開著)
+            document.getElementById('ytFrameWrapper').innerHTML = '';
+
+            if (currentObjectUrl) {
+                URL.revokeObjectURL(currentObjectUrl);
+            }
+            currentObjectUrl = URL.createObjectURL(track.blob);
+            currentTrackId = track.id;
+
+            nativeAudio.src = currentObjectUrl;
+            nativeAudio.loop = (loopMode === 'single');
+            nativeAudio.play().catch(err => {
+                console.warn('自動播放需使用者互動:', err);
+            });
+
+            // 更新播放器卡片 UI
+            const pl = allPlaylists.find(p => p.id === track.playlistId);
+            mp3PlayerCard.classList.remove('hidden');
+            document.getElementById('currentMp3Title').textContent = track.name;
+            document.getElementById('currentMp3Meta').textContent = `${pl ? pl.name : '本地曲庫'} • ${formatFileSize(track.size)}`;
+
+            // 註冊鎖定畫面與控制中心 MediaSession
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: track.name,
+                    artist: pl ? pl.name : '極簡循環聽',
+                    album: loopMode === 'single' ? '單曲無限循環中' : '歌單無限連播中'
+                });
+                navigator.mediaSession.setActionHandler('play', () => nativeAudio.play());
+                navigator.mediaSession.setActionHandler('pause', () => nativeAudio.pause());
+                navigator.mediaSession.setActionHandler('previoustrack', playPrevTrack);
+                navigator.mediaSession.setActionHandler('nexttrack', playNextTrack);
+            }
+
+            renderTrackList();
+        }
+
+        function togglePlayPause() {
+            if (!currentTrackId) return;
+            if (nativeAudio.paused) {
+                nativeAudio.play();
+            } else {
+                nativeAudio.pause();
+            }
+        }
+
+        function getPlaybackQueue() {
+            const currentTrack = allTracks.find(t => t.id === currentTrackId);
+            const plId = currentTrack ? currentTrack.playlistId : activePlaylistId;
+            const queue = allTracks.filter(t => t.playlistId === plId);
+            return queue.length > 0 ? queue : allTracks;
+        }
+
+        function playPrevTrack() {
+            const queue = getPlaybackQueue();
+            if (queue.length === 0) return;
+            const idx = queue.findIndex(t => t.id === currentTrackId);
+            const prevIdx = idx <= 0 ? queue.length - 1 : idx - 1;
+            playLocalTrack(queue[prevIdx].id);
+        }
+
+        function playNextTrack() {
+            const queue = getPlaybackQueue();
+            if (queue.length === 0) return;
+            const idx = queue.findIndex(t => t.id === currentTrackId);
+            const nextIdx = (idx + 1) % queue.length;
+            playLocalTrack(queue[nextIdx].id);
+        }
+
+        // 播放器按鈕與進度條事件
+        document.getElementById('playPauseMp3Btn').addEventListener('click', togglePlayPause);
+        document.getElementById('prevMp3Btn').addEventListener('click', playPrevTrack);
+        document.getElementById('nextMp3Btn').addEventListener('click', playNextTrack);
+
+        const toggleMp3LoopBtn = document.getElementById('toggleMp3LoopBtn');
+        function setLoopMode(newMode) {
+            loopMode = newMode;
+            nativeAudio.loop = (loopMode === 'single');
+            const dot = document.getElementById('mp3LoopDot');
+            const label = document.getElementById('mp3LoopLabel');
+
+            if (loopMode === 'single') {
+                toggleMp3LoopBtn.textContent = '模式：單曲無限循環';
+                toggleMp3LoopBtn.className = 'text-[11px] px-3 py-1 rounded-full bg-iosGreen/15 text-iosGreen font-medium active:scale-95 transition border border-iosGreen/30';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-iosGreen loop-active-dot';
+                label.textContent = '單曲無限循環中';
+                label.className = 'text-xs font-semibold text-iosGreen';
+            } else {
+                toggleMp3LoopBtn.textContent = '模式：歌單無限連播';
+                toggleMp3LoopBtn.className = 'text-[11px] px-3 py-1 rounded-full bg-iosBlue/15 text-iosBlue font-medium active:scale-95 transition border border-iosBlue/30';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-iosBlue loop-active-dot';
+                label.textContent = '歌單無限重複連播中';
+                label.className = 'text-xs font-semibold text-iosBlue';
+            }
+        }
+
+        toggleMp3LoopBtn.addEventListener('click', () => {
+            const nextMode = (loopMode === 'single') ? 'playlist' : 'single';
+            setLoopMode(nextMode);
+            showToast(nextMode === 'single' ? '已切換為：單曲無限循環' : '已切換為：歌單重複播放下一首');
+        });
+
+        nativeAudio.addEventListener('play', () => {
+            document.getElementById('mp3PlayIcon').classList.add('hidden');
+            document.getElementById('mp3PauseIcon').classList.remove('hidden');
+        });
+
+        nativeAudio.addEventListener('pause', () => {
+            document.getElementById('mp3PlayIcon').classList.remove('hidden');
+            document.getElementById('mp3PauseIcon').classList.add('hidden');
+        });
+
+        // 當目前歌曲播完且處於「歌單無限連播」模式時，自動循環播放下一首
+        nativeAudio.addEventListener('ended', () => {
+            if (loopMode === 'playlist') {
+                playNextTrack();
+            }
+        });
+
+        const mp3SeekBar = document.getElementById('mp3SeekBar');
+        nativeAudio.addEventListener('timeupdate', () => {
+            if (!nativeAudio.duration) return;
+            const pct = (nativeAudio.currentTime / nativeAudio.duration) * 100;
+            mp3SeekBar.value = pct;
+            document.getElementById('mp3CurrentTime').textContent = formatTime(nativeAudio.currentTime);
+            document.getElementById('mp3Duration').textContent = formatTime(nativeAudio.duration);
+        });
+
+        mp3SeekBar.addEventListener('input', () => {
+            if (!nativeAudio.duration) return;
+            nativeAudio.currentTime = (mp3SeekBar.value / 100) * nativeAudio.duration;
+        });
+
+        /**
+         * =========================================================================
+         * 5. 歌單彈窗、歌曲改名彈窗 & 刪除彈窗處理
+         * =========================================================================
+         */
+        const playlistModal = document.getElementById('playlistModal');
+        const playlistNameInput = document.getElementById('playlistNameInput');
+        const playlistErrorMsg = document.getElementById('playlistErrorMsg');
+        const playlistErrorText = document.getElementById('playlistErrorText');
+
+        function clearPlaylistError() {
+            playlistErrorMsg.classList.add('hidden');
+            playlistNameInput.classList.remove('border-iosRed', 'focus:border-iosRed');
+            playlistNameInput.classList.add('border-white/15', 'focus:border-iosBlue');
+        }
+
+        function showPlaylistError(msg) {
+            playlistErrorText.textContent = msg;
+            playlistErrorMsg.classList.remove('hidden');
+            playlistNameInput.classList.remove('border-white/15', 'focus:border-iosBlue');
+            playlistNameInput.classList.add('border-iosRed', 'focus:border-iosRed');
+        }
+
+        // 輸入時即時偵測是否與現有歌單重複並清除/顯示提醒
+        playlistNameInput.addEventListener('input', () => {
+            const val = playlistNameInput.value.trim();
+            if (!val) {
+                clearPlaylistError();
+                return;
+            }
+            const isDup = allPlaylists.some(pl => {
+                if (playlistModalMode === 'rename' && pl.id === activePlaylistId) return false;
+                return pl.name.trim().toLowerCase() === val.toLowerCase();
+            });
+            if (isDup) {
+                showPlaylistError(`「${val}」歌單已存在，請換一個不重複的名稱`);
+            } else {
+                clearPlaylistError();
+            }
+        });
+
+        function openPlaylistModal(mode = 'create', triggerUploadAfter = false) {
+            playlistModalMode = mode;
+            openFilePickerAfterCreate = triggerUploadAfter;
+            clearPlaylistError();
+
+            const titleEl = document.getElementById('playlistModalTitle');
+            const descEl = document.getElementById('playlistModalDesc');
+            const confirmBtn = document.getElementById('confirmPlaylistModalBtn');
+
+            if (mode === 'create') {
+                titleEl.textContent = triggerUploadAfter ? '建立您的第一個歌單' : '建立新歌單';
+                descEl.textContent = triggerUploadAfter
+                    ? '匯入第一首音樂前，請先為新歌單命名'
+                    : '請輸入新歌單名稱（支援建立無上限個歌單）';
+                confirmBtn.textContent = triggerUploadAfter ? '建立並選取音樂' : '確定建立';
+                playlistNameInput.value = '';
+            } else {
+                const pl = allPlaylists.find(p => p.id === activePlaylistId);
+                titleEl.textContent = '重新命名歌單';
+                descEl.textContent = '輸入新的歌單名稱';
+                confirmBtn.textContent = '儲存名稱';
+                playlistNameInput.value = pl ? pl.name : '';
+            }
+
+            playlistModal.classList.remove('hidden');
+            playlistModal.classList.add('flex');
+            setTimeout(() => playlistNameInput.focus(), 50);
+        }
+
+        document.getElementById('cancelPlaylistModalBtn').addEventListener('click', () => {
+            playlistModal.classList.add('hidden');
+            playlistModal.classList.remove('flex');
+            openFilePickerAfterCreate = false;
+        });
+
+        document.getElementById('confirmPlaylistModalBtn').addEventListener('click', async () => {
+            const name = playlistNameInput.value.trim();
+            if (!name) {
+                showPlaylistError('請輸入歌單名稱');
+                playlistNameInput.focus();
+                return;
+            }
+
+            // 檢查歌單名稱是否重複 (忽略大小寫)
+            const isDuplicate = allPlaylists.some(pl => {
+                if (playlistModalMode === 'rename' && pl.id === activePlaylistId) {
+                    return false;
+                }
+                return pl.name.trim().toLowerCase() === name.toLowerCase();
+            });
+
+            if (isDuplicate) {
+                showPlaylistError(`「${name}」歌單已存在，不可重複建立！`);
+                showToast(`歌單「${name}」已存在，請換一個名稱`);
+                playlistNameInput.focus();
+                return;
+            }
+
+            if (playlistModalMode === 'create') {
+                const newPl = {
+                    id: 'pl_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                    name: name,
+                    createdAt: Date.now()
+                };
+                await savePlaylistToDB(newPl);
+                activePlaylistId = newPl.id;
+                await refreshAllData();
+                showToast(`已建立歌單「${name}」`);
+
+                playlistModal.classList.add('hidden');
+                playlistModal.classList.remove('flex');
+
+                if (openFilePickerAfterCreate) {
+                    openFilePickerAfterCreate = false;
+                    mp3FileInput.click();
+                }
+            } else {
+                const pl = allPlaylists.find(p => p.id === activePlaylistId);
+                if (pl) {
+                    pl.name = name;
+                    await savePlaylistToDB(pl);
+                    await refreshAllData();
+                    showToast('已更新歌單名稱');
+                }
+                playlistModal.classList.add('hidden');
+                playlistModal.classList.remove('flex');
+            }
+        });
+
+        const renameModal = document.getElementById('renameModal');
+        const renameInput = document.getElementById('renameInput');
+
+        function openRenameModal(track) {
+            renameTargetId = track.id;
+            renameInput.value = track.name;
+            renameModal.classList.remove('hidden');
+            renameModal.classList.add('flex');
+            setTimeout(() => renameInput.focus(), 50);
+        }
+
+        document.getElementById('cancelRenameBtn').addEventListener('click', () => {
+            renameModal.classList.add('hidden');
+            renameModal.classList.remove('flex');
+            renameTargetId = null;
+        });
+
+        document.getElementById('confirmRenameBtn').addEventListener('click', async () => {
+            const newName = renameInput.value.trim();
+            if (!newName) {
+                showToast('歌曲名稱不能為空');
+                return;
+            }
+            const track = allTracks.find(t => t.id === renameTargetId);
+            if (track) {
+                track.name = newName;
+                await saveTrackToDB(track);
+                await refreshAllData();
+                if (currentTrackId === track.id) {
+                    document.getElementById('currentMp3Title').textContent = newName;
+                }
+                showToast('已更新歌曲名稱');
+            }
+            renameModal.classList.add('hidden');
+            renameModal.classList.remove('flex');
+            renameTargetId = null;
+        });
+
+        const deleteModal = document.getElementById('deleteModal');
+        function openDeleteTrackModal(track) {
+            deleteMode = 'track';
+            deleteTargetId = track.id;
+            document.getElementById('deleteModalTitle').textContent = '刪除本地歌曲？';
+            document.getElementById('deleteTargetName').textContent = `確定要從歌單移除「${track.name}」嗎？此動作無法復原。`;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+
+        function openDeletePlaylistModal(playlist) {
+            deleteMode = 'playlist';
+            deleteTargetId = playlist.id;
+            document.getElementById('deleteModalTitle').textContent = '刪除整個歌單？';
+            document.getElementById('deleteTargetName').textContent = `確定要刪除「${playlist.name}」及其內含的所有歌曲嗎？此動作無法復原。`;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+            deleteTargetId = null;
+        });
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!deleteTargetId) return;
+
+            if (deleteMode === 'track') {
+                await deleteTrackFromDB(deleteTargetId);
+                if (currentTrackId === deleteTargetId) {
+                    nativeAudio.pause();
+                    nativeAudio.src = '';
+                    currentTrackId = null;
+                    mp3PlayerCard.classList.add('hidden');
+                }
+                await refreshAllData();
+                showToast('已刪除該首歌曲');
+            } else if (deleteMode === 'playlist') {
+                const tracksInPl = allTracks.filter(t => t.playlistId === deleteTargetId);
+                for (const t of tracksInPl) {
+                    await deleteTrackFromDB(t.id);
+                    if (currentTrackId === t.id) {
+                        nativeAudio.pause();
+                        nativeAudio.src = '';
+                        currentTrackId = null;
+                        mp3PlayerCard.classList.add('hidden');
+                    }
+                }
+                await deletePlaylistFromDB(deleteTargetId);
+                await refreshAllData();
+                showToast('已刪除歌單');
+            }
+
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+            deleteTargetId = null;
+        });
+
+        /**
+         * =========================================================================
+         * 6. YouTube 連結解析與多線路循環播放 (解決錯誤 153 / 嵌入限制)
+         * =========================================================================
+         */
+        const ytInput = document.getElementById('ytInput');
+        const clearYtInputBtn = document.getElementById('clearYtInputBtn');
+
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = url.trim().match(regExp);
+            return match ? match[1] : null;
+        }
+
+        const YT_SOURCES = [
+            {
+                name: '標準線路',
+                getUrl: (id) => `https://www.youtube.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1&rel=0`
+            },
+            {
+                name: '隱私無 Cookie 線路',
+                getUrl: (id) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1&rel=0`
+            },
+            {
+                name: '鏡像備援線路',
+                getUrl: (id) => `https://inv.nadeko.net/embed/${id}?autoplay=1&loop=1&local=true`
+            }
+        ];
+
+        function loadYouTubeVideo(videoId, sourceIdx = 0) {
+            // 暫停本地 MP3
+            nativeAudio.pause();
+
+            currentYtId = videoId;
+            ytSourceIndex = sourceIdx % YT_SOURCES.length;
+            const srcObj = YT_SOURCES[ytSourceIndex];
+
+            const section = document.getElementById('ytPlayerSection');
+            const wrapper = document.getElementById('ytFrameWrapper');
+            section.classList.remove('hidden');
+            section.classList.add('flex');
+
+            document.getElementById('ytVideoIdLabel').textContent = `影片 ID: ${videoId} (${srcObj.name})`;
+            document.getElementById('switchYtSourceBtn').textContent = `切換線路 (${ytSourceIndex + 1}/${YT_SOURCES.length})`;
+
+            wrapper.innerHTML = `
+                <iframe 
+                    class="w-full h-full border-0"
+                    src="${srcObj.getUrl(videoId)}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                ></iframe>
+            `;
+        }
+
+        ytInput.addEventListener('input', () => {
+            clearYtInputBtn.classList.toggle('hidden', ytInput.value.length === 0);
+        });
+
+        clearYtInputBtn.addEventListener('click', () => {
+            ytInput.value = '';
+            clearYtInputBtn.classList.add('hidden');
+            ytInput.focus();
+        });
+
+        document.getElementById('pasteYtBtn').addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    ytInput.value = text;
+                    clearYtInputBtn.classList.remove('hidden');
+                    const id = extractYouTubeId(text);
+                    if (id) loadYouTubeVideo(id, 0);
+                }
+            } catch (e) {
+                ytInput.focus();
+                showToast('請長按輸入框選擇「貼上」');
+            }
+        });
+
+        document.getElementById('playYtBtn').addEventListener('click', () => {
+            const id = extractYouTubeId(ytInput.value);
+            if (!id) {
+                showToast('請輸入有效的 YouTube 影片連結');
+                return;
+            }
+            loadYouTubeVideo(id, 0);
+        });
+
+        document.getElementById('switchYtSourceBtn').addEventListener('click', () => {
+            if (!currentYtId) return;
+            const nextIdx = (ytSourceIndex + 1) % YT_SOURCES.length;
+            loadYouTubeVideo(currentYtId, nextIdx);
+            showToast(`已切換至：${YT_SOURCES[nextIdx].name}`);
+        });
+
+        /**
+         * =========================================================================
+         * 7. 設定選單（意見回饋 / 建立初衷）控制
+         * =========================================================================
+         */
+        const settingsModal = document.getElementById('settingsModal');
+        const feedbackModal = document.getElementById('feedbackModal');
+        const originModal = document.getElementById('originModal');
+
+        function toggleModal(modalEl, show) {
+            if (show) {
+                modalEl.classList.remove('hidden');
+                modalEl.classList.add('flex');
+            } else {
+                modalEl.classList.add('hidden');
+                modalEl.classList.remove('flex');
+            }
+        }
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            toggleModal(settingsModal, true);
+        });
+
+        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+            toggleModal(settingsModal, false);
+        });
+
+        document.getElementById('openFeedbackBtn').addEventListener('click', () => {
+            toggleModal(settingsModal, false);
+            toggleModal(feedbackModal, true);
+        });
+
+        document.getElementById('closeFeedbackBtn').addEventListener('click', () => {
+            toggleModal(feedbackModal, false);
+        });
+
+        document.getElementById('openOriginBtn').addEventListener('click', () => {
+            toggleModal(settingsModal, false);
+            toggleModal(originModal, true);
+        });
+
+        document.getElementById('closeOriginBtn').addEventListener('click', () => {
+            toggleModal(originModal, false);
+        });
+
+        /**
+         * =========================================================================
+         * 7.5 設定時間暫停音樂（支援多時間點、指定星期日與 1-24 小時制）
+         * =========================================================================
+         */
+        const sleepTimerModal = document.getElementById('sleepTimerModal');
+        const sleepTimerMasterToggle = document.getElementById('sleepTimerMasterToggle');
+        const sleepTimerControlsArea = document.getElementById('sleepTimerControlsArea');
+        const sleepHourSelect = document.getElementById('sleepHourSelect');
+        const sleepMinuteSelect = document.getElementById('sleepMinuteSelect');
+        const sleepTimeListContainer = document.getElementById('sleepTimeListContainer');
+        const activeTimerBadge = document.getElementById('activeTimerBadge');
+        const nextTimerText = document.getElementById('nextTimerText');
+        const settingsTimerStatusText = document.getElementById('settingsTimerStatusText');
+        const sleepDatesSelector = document.getElementById('sleepDatesSelector');
+        const sleepDatesRangeLabel = document.getElementById('sleepDatesRangeLabel');
+
+        let selectedDates = [new Date().getDate()]; // 預設選取今天的日數
+
+        // 取得當月最後一天 (28~31)
+        function getDaysInCurrentMonth(dateObj = new Date()) {
+            return new Date(dateObj.getFullYear(), dateObj.getMonth() + 1, 0).getDate();
+        }
+
+        // 動態渲染從「今天」到「本月月尾」的日期按鈕
+        function renderRemainingDatesSelector() {
+            const now = new Date();
+            const todayNum = now.getDate();
+            const lastDayOfMonth = getDaysInCurrentMonth(now);
+            sleepDatesRangeLabel.textContent = `指定日期（${todayNum}–${lastDayOfMonth} 日，可多選）`;
+
+            sleepDatesSelector.innerHTML = '';
+            for (let d = todayNum; d <= lastDayOfMonth; d++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('data-date', String(d));
+                btn.textContent = `${d}`;
+                btn.className = 'date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95';
+                btn.addEventListener('click', () => {
+                    if (selectedDates.includes(d)) {
+                        selectedDates = selectedDates.filter(x => x !== d);
+                    } else {
+                        selectedDates.push(d);
+                    }
+                    updateDatePillsUI();
+                });
+                sleepDatesSelector.appendChild(btn);
+            }
+            updateDatePillsUI();
+        }
+
+        // 初始化 1-24 小時、00-59 分鐘下拉選單與當月剩餘日期
+        function initDateAndTimeSelectors() {
+            renderRemainingDatesSelector();
+
+            sleepHourSelect.innerHTML = '';
+            for (let h = 1; h <= 24; h++) {
+                const opt = document.createElement('option');
+                opt.value = String(h);
+                opt.textContent = `${h}`;
+                opt.className = 'bg-iosCard text-white';
+                sleepHourSelect.appendChild(opt);
+            }
+            sleepMinuteSelect.innerHTML = '';
+            for (let m = 0; m <= 59; m++) {
+                const opt = document.createElement('option');
+                const mm = String(m).padStart(2, '0');
+                opt.value = mm;
+                opt.textContent = mm;
+                opt.className = 'bg-iosCard text-white';
+                sleepMinuteSelect.appendChild(opt);
+            }
+        }
+        initDateAndTimeSelectors();
+
+        function updateDatePillsUI() {
+            document.querySelectorAll('#sleepDatesSelector .date-pill').forEach(btn => {
+                const d = Number(btn.getAttribute('data-date'));
+                const isSelected = selectedDates.includes(d);
+                btn.className = isSelected
+                    ? 'date-pill py-1.5 rounded-xl text-xs font-semibold bg-iosOrange text-black transition active:scale-95'
+                    : 'date-pill py-1.5 rounded-xl text-xs font-semibold bg-black/50 text-iosGray border border-white/10 transition active:scale-95';
+            });
+        }
+
+        function formatDatesLabel(dates) {
+            if (!Array.isArray(dates) || dates.length === 0) return '';
+            const sorted = [...dates].sort((a, b) => a - b);
+            return sorted.map(d => `${d}日`).join('、');
+        }
+
+        // 將 Date 轉為 1-24 小時制與當日日數 (1-31)
+        function getCurrent1to24Time(dateObj) {
+            const rawH = dateObj.getHours();
+            const h1to24 = rawH === 0 ? 24 : rawH;
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            return {
+                hour: h1to24,
+                minute: mm,
+                formatted: `${h1to24}:${mm}`,
+                dateNum: dateObj.getDate()
+            };
+        }
+
+        const SLEEP_TIMER_STORAGE_KEY = 'occ_music_sleep_timers_v3';
+        let sleepTimerState = {
+            enabled: false,
+            times: [] // 格式: [{ id: string, hour: 1-24, minute: '00'-'59', dates: [1..31], active: true }]
+        };
+        let lastTriggeredMinuteKey = '';
+
+        function loadSleepTimerState() {
+            try {
+                const raw = localStorage.getItem(SLEEP_TIMER_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    sleepTimerState.enabled = !!parsed.enabled;
+                    sleepTimerState.times = Array.isArray(parsed.times) ? parsed.times : [];
+                }
+            } catch (e) {
+                console.warn('讀取定時設定失敗:', e);
+            }
+            sleepTimerMasterToggle.checked = sleepTimerState.enabled;
+            updateSleepTimerUI();
+        }
+
+        function saveSleepTimerState() {
+            try {
+                localStorage.setItem(SLEEP_TIMER_STORAGE_KEY, JSON.stringify(sleepTimerState));
+            } catch (e) {
+                console.warn('儲存定時設定失敗:', e);
+            }
+            updateSleepTimerUI();
+        }
+
+        function getNextActiveTimerLabel() {
+            if (!sleepTimerState.enabled) return null;
+            const activeItems = sleepTimerState.times.filter(t => t.active);
+            if (activeItems.length === 0) return null;
+
+            const now = new Date();
+            const cur = getCurrent1to24Time(now);
+            const curTotalMin = cur.hour * 60 + Number(cur.minute);
+
+            // 優先找今天 (cur.dateNum) 還沒到的時間點
+            const todayItems = activeItems
+                .filter(t => !t.dates || t.dates.length === 0 || t.dates.includes(cur.dateNum))
+                .sort((a, b) => (a.hour * 60 + Number(a.minute)) - (b.hour * 60 + Number(b.minute)));
+
+            const upcomingToday = todayItems.find(t => (t.hour * 60 + Number(t.minute)) > curTotalMin);
+            if (upcomingToday) {
+                return `${cur.dateNum}日 ${upcomingToday.hour}:${upcomingToday.minute}`;
+            }
+
+            // 否則往後找未來 31 天內最近的一個日期
+            for (let offset = 1; offset <= 31; offset++) {
+                const futureDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+                const targetDateNum = futureDate.getDate();
+                const dateMatches = activeItems
+                    .filter(t => !t.dates || t.dates.length === 0 || t.dates.includes(targetDateNum))
+                    .sort((a, b) => (a.hour * 60 + Number(a.minute)) - (b.hour * 60 + Number(b.minute)));
+                if (dateMatches.length > 0) {
+                    return `${targetDateNum}日 ${dateMatches[0].hour}:${dateMatches[0].minute}`;
+                }
+            }
+            return null;
+        }
+
+        function updateSleepTimerUI() {
+            if (sleepTimerState.enabled) {
+                sleepTimerControlsArea.classList.remove('opacity-45', 'pointer-events-none');
+            } else {
+                sleepTimerControlsArea.classList.add('opacity-45', 'pointer-events-none');
+            }
+
+            const activeCount = sleepTimerState.times.filter(t => t.active).length;
+            const nextLabel = getNextActiveTimerLabel();
+
+            if (sleepTimerState.enabled && nextLabel) {
+                activeTimerBadge.classList.remove('hidden');
+                activeTimerBadge.classList.add('flex');
+                nextTimerText.textContent = nextLabel;
+                settingsTimerStatusText.textContent = `已開啟 (${activeCount}個)`;
+                settingsTimerStatusText.className = 'text-[11px] text-iosOrange font-medium';
+            } else if (sleepTimerState.enabled) {
+                activeTimerBadge.classList.add('hidden');
+                activeTimerBadge.classList.remove('flex');
+                settingsTimerStatusText.textContent = '已開啟 (未設時間)';
+                settingsTimerStatusText.className = 'text-[11px] text-iosGray';
+            } else {
+                activeTimerBadge.classList.add('hidden');
+                activeTimerBadge.classList.remove('flex');
+                settingsTimerStatusText.textContent = '未開啟';
+                settingsTimerStatusText.className = 'text-[11px] text-iosGray';
+            }
+
+            sleepTimeListContainer.innerHTML = '';
+            if (sleepTimerState.times.length === 0) {
+                sleepTimeListContainer.innerHTML = `
+                    <div class="text-center py-5 px-3 rounded-2xl bg-black/30 border border-dashed border-white/10">
+                        <p class="text-xs text-iosGray">尚未新增任何暫停時間點</p>
+                        <p class="text-[11px] text-iosGray/70 mt-0.5">選擇日期 (1–31日) 與 1–24 小時制時間後點擊「+ 新增」</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedTimes = [...sleepTimerState.times].sort((a, b) => (a.hour * 60 + Number(a.minute)) - (b.hour * 60 + Number(b.minute)));
+            sortedTimes.forEach(item => {
+                const timeStr = `${item.hour}:${item.minute}`;
+                const datesStr = formatDatesLabel(item.dates);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-black/40 px-4 py-2.5 rounded-2xl border border-white/5 gap-2';
+                row.innerHTML = `
+                    <div class="flex flex-col min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base font-mono font-bold ${item.active ? 'text-white' : 'text-iosGray line-through'}">${escapeHtml(timeStr)}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-iosOrange truncate">${escapeHtml(datesStr)}</span>
+                        </div>
+                        <span class="text-[10px] ${item.active ? 'text-iosGreen' : 'text-iosGray'} mt-0.5">${item.active ? '● 啟用中' : '○ 已停用'}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-action="toggle" class="px-2.5 py-1 rounded-xl text-[11px] font-medium transition active:scale-95 ${
+                            item.active ? 'bg-iosOrange/20 text-iosOrange' : 'bg-white/10 text-iosGray'
+                        }">
+                            ${item.active ? '停用' : '啟用'}
+                        </button>
+                        <button type="button" data-action="delete" class="p-1.5 rounded-xl bg-white/5 hover:bg-iosRed/20 text-iosGray hover:text-iosRed transition active:scale-95" title="刪除此時間">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('[data-action="toggle"]').addEventListener('click', () => {
+                    const target = sleepTimerState.times.find(t => t.id === item.id);
+                    if (target) {
+                        target.active = !target.active;
+                        saveSleepTimerState();
+                    }
+                });
+
+                row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+                    sleepTimerState.times = sleepTimerState.times.filter(t => t.id !== item.id);
+                    saveSleepTimerState();
+                    showToast(`已移除時間點 ${timeStr}`);
+                });
+
+                sleepTimeListContainer.appendChild(row);
+            });
+        }
+
+        document.getElementById('openSleepTimerBtn').addEventListener('click', () => {
+            toggleModal(settingsModal, false);
+            const now = new Date();
+            const future = getCurrent1to24Time(new Date(now.getTime() + 30 * 60000));
+            const todayNum = now.getDate();
+            sleepHourSelect.value = String(future.hour);
+            sleepMinuteSelect.value = future.minute;
+            selectedDates = [todayNum];
+            renderRemainingDatesSelector();
+            updateSleepTimerUI();
+            toggleModal(sleepTimerModal, true);
+        });
+
+        document.getElementById('closeSleepTimerBtn').addEventListener('click', () => {
+            toggleModal(sleepTimerModal, false);
+        });
+
+        document.getElementById('doneSleepTimerBtn').addEventListener('click', () => {
+            toggleModal(sleepTimerModal, false);
+        });
+
+        sleepTimerMasterToggle.addEventListener('change', () => {
+            sleepTimerState.enabled = sleepTimerMasterToggle.checked;
+            saveSleepTimerState();
+            showToast(sleepTimerState.enabled ? '已開啟定時暫停音樂功能' : '已關閉定時暫停音樂功能');
+        });
+
+        document.getElementById('addSleepTimeBtn').addEventListener('click', () => {
+            const now = new Date();
+            const todayNum = now.getDate();
+            const lastDay = getDaysInCurrentMonth(now);
+            if (selectedDates.length === 0) {
+                showToast(`請至少選擇一個日期（${todayNum}–${lastDay} 日）`);
+                return;
+            }
+            const hourVal = Number(sleepHourSelect.value);
+            const minuteVal = sleepMinuteSelect.value;
+            const datesCopy = [...selectedDates].sort((a, b) => a - b);
+
+            const exists = sleepTimerState.times.some(t =>
+                t.hour === hourVal &&
+                t.minute === minuteVal &&
+                JSON.stringify([...(t.dates || [])].sort((a, b) => a - b)) === JSON.stringify(datesCopy)
+            );
+            if (exists) {
+                showToast(`相同的日期與時間設定已存在`);
+                return;
+            }
+
+            sleepTimerState.times.push({
+                id: 'st_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+                hour: hourVal,
+                minute: minuteVal,
+                dates: datesCopy,
+                active: true
+            });
+
+            if (!sleepTimerState.enabled) {
+                sleepTimerState.enabled = true;
+                sleepTimerMasterToggle.checked = true;
+            }
+            saveSleepTimerState();
+            showToast(`已新增定時：${formatDatesLabel(datesCopy)} ${hourVal}:${minuteVal}`);
+        });
+
+        function pauseAllPlayingMusic() {
+            let wasPlaying = false;
+
+            if (nativeAudio && !nativeAudio.paused) {
+                nativeAudio.pause();
+                wasPlaying = true;
+            }
+
+            const ytWrapper = document.getElementById('ytFrameWrapper');
+            if (ytWrapper && ytWrapper.querySelector('iframe')) {
+                ytWrapper.innerHTML = '';
+                document.getElementById('ytVideoIdLabel').textContent = '已依設定時間自動暫停播放';
+                wasPlaying = true;
+            }
+
+            return wasPlaying;
+        }
+
+        // 每秒檢查是否到達設定的暫停時間點 (比對當月幾號 1-31 + 1-24 小時制)
+        setInterval(() => {
+            if (!sleepTimerState.enabled || sleepTimerState.times.length === 0) return;
+
+            const now = new Date();
+            const cur = getCurrent1to24Time(now);
+            const minuteUniqueKey = `${now.getFullYear()}-${now.getMonth()}-${cur.dateNum}_${cur.formatted}`;
+
+            if (lastTriggeredMinuteKey === minuteUniqueKey) return;
+
+            const matchedTimer = sleepTimerState.times.find(t =>
+                t.active &&
+                t.hour === cur.hour &&
+                t.minute === cur.minute &&
+                (!t.dates || t.dates.length === 0 || t.dates.includes(cur.dateNum))
+            );
+
+            if (matchedTimer) {
+                lastTriggeredMinuteKey = minuteUniqueKey;
+                const paused = pauseAllPlayingMusic();
+                if (paused) {
+                    showToast(`已到達 ${cur.dateNum}日 ${cur.formatted}，音樂已自動暫停`);
+                }
+            }
+            updateSleepTimerUI();
+        }, 1000);
+
+        /**
+         * =========================================================================
+         * 8. 開啟網頁自動進入全螢幕控制
+         * =========================================================================
+         */
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const enterFsIcon = document.getElementById('enterFsIcon');
+        const exitFsIcon = document.getElementById('exitFsIcon');
+
+        function requestAppFullscreen() {
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {});
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+            }
+        }
+
+        function exitAppFullscreen() {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        function updateFullscreenIcons() {
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            enterFsIcon.classList.toggle('hidden', isFs);
+            exitFsIcon.classList.toggle('hidden', !isFs);
+        }
+
+        fullscreenBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                exitAppFullscreen();
+            } else {
+                requestAppFullscreen();
+            }
+        });
+
+        document.addEventListener('fullscreenchange', updateFullscreenIcons);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenIcons);
+
+        // 打開網頁後首次輕觸畫面任意處自動進入全螢幕
+        let autoFsTriggered = false;
+        function handleFirstUserInteraction() {
+            if (autoFsTriggered) return;
+            autoFsTriggered = true;
+            requestAppFullscreen();
+            document.removeEventListener('click', handleFirstUserInteraction);
+            document.removeEventListener('touchstart', handleFirstUserInteraction);
+        }
+        document.addEventListener('click', handleFirstUserInteraction, { passive: true });
+        document.addEventListener('touchstart', handleFirstUserInteraction, { passive: true });
+
+        // 啟動初始化
+        window.addEventListener('DOMContentLoaded', async () => {
+            requestAppFullscreen();
+            loadSleepTimerState();
+            await initDatabase();
+            await refreshAllData();
+        });
+    </script>
+
+</body></html>
