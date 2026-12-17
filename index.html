@@ -715,39 +715,27 @@
         }
 
         /**
-         * 長按歌曲拖曳排序控制 (支援手機觸控與桌面滑鼠)
+         * 專屬拖曳把手排序控制 (支援手機觸控與桌面滑鼠，避免長按觸發系統複製選單)
          */
-        let dragTimer = null;
         let activeDragCard = null;
         let dragStartY = 0;
         let isDraggingTrack = false;
         let justFinishedDrag = false;
 
-        function attachLongPressDragHandlers(card) {
-            const onStart = (clientY, target) => {
-                // 點到改名或刪除按鈕時不觸發拖曳
-                if (target.closest('button')) return;
+        function attachDragHandleHandlers(card, handleBtn) {
+            const onStart = (clientY, e) => {
+                if (e && e.cancelable) e.preventDefault();
+                if (e) e.stopPropagation();
+                isDraggingTrack = true;
+                activeDragCard = card;
                 dragStartY = clientY;
-                clearTimeout(dragTimer);
-                dragTimer = setTimeout(() => {
-                    isDraggingTrack = true;
-                    activeDragCard = card;
-                    card.classList.add('track-card-dragging');
-                    if (navigator.vibrate) navigator.vibrate(25);
-                    showToast('拖曳移動位置後放開即可調整順序');
-                }, 350);
+                card.classList.add('track-card-dragging');
+                if (navigator.vibrate) navigator.vibrate(15);
             };
 
             const onMove = (clientY, e) => {
-                if (!isDraggingTrack) {
-                    // 若長按尚未觸發且手指移動超過 10px，視為捲動頁面並取消長按
-                    if (Math.abs(clientY - dragStartY) > 10) {
-                        clearTimeout(dragTimer);
-                    }
-                    return;
-                }
+                if (!isDraggingTrack || !activeDragCard) return;
                 if (e && e.cancelable) e.preventDefault();
-                if (!activeDragCard) return;
 
                 const deltaY = clientY - dragStartY;
                 activeDragCard.style.transform = `translateY(${deltaY}px) scale(1.03)`;
@@ -776,7 +764,6 @@
             };
 
             const onEnd = async () => {
-                clearTimeout(dragTimer);
                 if (!isDraggingTrack || !activeDragCard) return;
 
                 isDraggingTrack = false;
@@ -803,20 +790,20 @@
                 showToast('已更新歌曲播放順序');
             };
 
-            // 觸控事件
-            card.addEventListener('touchstart', (e) => {
-                if (e.touches.length === 1) onStart(e.touches[0].clientY, e.target);
-            }, { passive: true });
-            card.addEventListener('touchmove', (e) => {
+            // 手機觸控事件 (綁定在專屬拖曳把手上，zero delay)
+            handleBtn.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onStart(e.touches[0].clientY, e);
+            }, { passive: false });
+            handleBtn.addEventListener('touchmove', (e) => {
                 if (e.touches.length === 1) onMove(e.touches[0].clientY, e);
             }, { passive: false });
-            card.addEventListener('touchend', onEnd);
-            card.addEventListener('touchcancel', onEnd);
+            handleBtn.addEventListener('touchend', onEnd);
+            handleBtn.addEventListener('touchcancel', onEnd);
 
             // 桌面滑鼠事件
-            card.addEventListener('mousedown', (e) => {
+            handleBtn.addEventListener('mousedown', (e) => {
                 if (e.button !== 0) return;
-                onStart(e.clientY, e.target);
+                onStart(e.clientY, e);
                 const handleMouseMove = (ev) => onMove(ev.clientY, ev);
                 const handleMouseUp = async () => {
                     window.removeEventListener('mousemove', handleMouseMove);
@@ -1195,10 +1182,17 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold truncate ${isPlaying ? 'text-iosBlue' : 'text-white'}">${escapeHtml(track.name)}</p>
-                            <p class="text-[11px] text-iosGray mt-0.5">${formatFileSize(track.size)} • 本地離線 • 長按拖曳排序</p>
+                            <p class="text-[11px] text-iosGray mt-0.5">${formatFileSize(track.size)} • 本地離線</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
+                        ${!keyword ? `
+                        <button type="button" data-action="drag" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-iosGray hover:text-white active:scale-95 transition cursor-grab active:cursor-grabbing touch-none" title="按住上下拖曳排序">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16" />
+                            </svg>
+                        </button>
+                        ` : ''}
                         <button type="button" data-action="rename" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-medium text-gray-300 active:scale-95 transition">
                             改名
                         </button>
@@ -1210,7 +1204,7 @@
                     </div>
                 `;
 
-                // 點擊播放（若剛結束長按拖曳則忽略點擊）
+                // 點擊播放
                 card.querySelector('[data-action="play"]').addEventListener('click', () => {
                     if (justFinishedDrag) return;
                     if (currentTrackId === track.id) {
@@ -1232,9 +1226,10 @@
                     openDeleteTrackModal(track);
                 });
 
-                // 僅在未搜尋過濾時啟用長按拖曳排序
-                if (!keyword) {
-                    attachLongPressDragHandlers(card);
+                // 僅在未搜尋過濾時啟用專屬拖曳排序按鈕
+                const dragHandleBtn = card.querySelector('[data-action="drag"]');
+                if (!keyword && dragHandleBtn) {
+                    attachDragHandleHandlers(card, dragHandleBtn);
                 }
 
                 mp3ListContainer.appendChild(card);
