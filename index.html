@@ -774,19 +774,47 @@
                 activeDragCard.style.transform = '';
                 activeDragCard = null;
 
-                // 將新順序持久化儲存到 IndexedDB
+                // 取得新的排列順序 ID
                 const orderedIds = Array.from(mp3ListContainer.querySelectorAll('.track-item-card'))
                     .map(el => el.dataset.trackId);
 
-                for (let i = 0; i < orderedIds.length; i++) {
-                    const tr = allTracks.find(t => t.id === orderedIds[i]);
-                    if (tr) {
-                        tr.order = i;
-                        await saveTrackToDB(tr);
+                // 先同步更新記憶體中 allTracks 的 order 與排序位置（避免重讀 DB 導致 Blob/ObjectURL 失效）
+                orderedIds.forEach((id, idx) => {
+                    const tr = allTracks.find(t => t.id === id);
+                    if (tr) tr.order = idx;
+                });
+
+                allTracks.sort((a, b) => {
+                    const orderA = typeof a.order === 'number' ? a.order : Number.MAX_SAFE_INTEGER;
+                    const orderB = typeof b.order === 'number' ? b.order : Number.MAX_SAFE_INTEGER;
+                    if (orderA !== orderB) return orderA - orderB;
+                    return b.createdAt - a.createdAt;
+                });
+
+                // 僅在背景安全更新 IndexedDB 中的 order 欄位，不觸發全量重讀
+                try {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    for (let i = 0; i < orderedIds.length; i++) {
+                        const tr = allTracks.find(t => t.id === orderedIds[i]);
+                        if (tr && tr.blob) {
+                            store.put({
+                                id: tr.id,
+                                playlistId: tr.playlistId,
+                                name: tr.name,
+                                size: tr.size,
+                                type: tr.type,
+                                blob: tr.blob,
+                                createdAt: tr.createdAt,
+                                order: i
+                            });
+                        }
                     }
+                } catch (err) {
+                    console.warn('更新排序至資料庫失敗:', err);
                 }
 
-                await refreshAllData();
+                renderTrackList();
                 showToast('已更新歌曲播放順序');
             };
 
